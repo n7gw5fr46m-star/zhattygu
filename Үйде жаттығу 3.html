@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Үйде жаттығу</title>
+<meta name="claude:search" content="A Kazakh-language home workout app with over 40 animated exercises in a browsable library, a custom workout builder, and ready-made routines such as a morning warm-up, full body, abs, legs and an evening stretch. People pick an age group (children, teens, adults, 50–64, 65+), then a routine and level, then follow a full-screen interval timer that alternates work and rest with beeps, exercise tips and what comes next. Tapping an exercise opens an animated stick-figure demonstration with a link to YouTube videos. An AI coach chat answers questions about training, food and weight loss. Daily workout alarms with chosen days ring while the page is open. Finished workouts build a streak and a weekly chart. Similar to a 7-minute workout or HIIT timer app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121214);--ink:light-dark(#141416,#f3f3f5);--mut:light-dark(#5e5e68,#a3a3ad);--card:light-dark(#f3f3f6,#1d1d22);--line:light-dark(#e2e2e8,#2e2e36);--red:#ff2d55;--yel:#ffe14d;--blk:#141416}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:0 16px 90px}
+h1,h2,h3{font-family:Unbounded,Nunito,sans-serif;font-weight:800;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.band{background:var(--red);color:#fff}
+.hero{max-width:760px;margin:0 auto;padding:24px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:12px;align-items:center}
+.hero h1{font-size:clamp(30px,7.5vw,48px)}
+.hero p{margin:10px 0 0;font-weight:700;max-width:40ch}
+.nums{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nums div{background:var(--blk);border-radius:14px;padding:8px 14px;line-height:1.1}
+.nums b{display:block;font-size:26px;font-weight:900;color:var(--yel)}
+.nums span{font-size:13px;opacity:.85}
+.fig{width:100%;max-height:230px}
+.wlb{margin-top:14px;background:var(--yel);color:var(--blk);font-weight:900;border-radius:14px;padding:0 20px;min-height:50px;font-size:17px}
+.fig .arm{transform-origin:100px 78px;animation:arm 1.2s ease-in-out infinite}
+.fig .arm.r{animation-name:armr}
+.fig .leg{transform-origin:100px 140px;animation:leg 1.2s ease-in-out infinite}
+.fig .leg.r{animation-name:legr}
+.fig .body{animation:hop 1.2s ease-in-out infinite}
+@keyframes arm{0%,100%{transform:rotate(20deg)}50%{transform:rotate(150deg)}}
+@keyframes armr{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(-150deg)}}
+@keyframes leg{0%,100%{transform:rotate(4deg)}50%{transform:rotate(22deg)}}
+@keyframes legr{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-22deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+</style>
+<div class="band">
+<header class="hero">
+  <div>
+    <h1>Үйде жаттығу</h1>
+    <p id="msg">Жүктелуде…</p>
+    <div class="nums">
+      <div><b id="nStreak">0</b><span>күн қатарынан</span></div>
+      <div><b id="nWeek">0</b><span>осы аптада</span></div>
+      <div><b id="nMin">0</b><span>минут барлығы</span></div>
+    </div>
+    <button class="wlb" id="wlBtn">Арықтау жолы →</button>
+  </div>
+  <svg class="fig" viewBox="0 0 200 230" aria-hidden="true">
+    <ellipse cx="100" cy="222" rx="56" ry="6" fill="rgba(0,0,0,.18)"/>
+    <g class="body">
+      <g class="leg"><path d="M100 140l0 72" stroke="#141416" stroke-width="16" stroke-linecap="round"/></g>
+      <g class="leg r"><path d="M100 140l0 72" stroke="#141416" stroke-width="16" stroke-linecap="round"/></g>
+      <path d="M100 78v62" stroke="#141416" stroke-width="22" stroke-linecap="round"/>
+      <g class="arm"><path d="M100 78v52" stroke="#ffe14d" stroke-width="12" stroke-linecap="round"/></g>
+      <g class="arm r"><path d="M100 78v52" stroke="#ffe14d" stroke-width="12" stroke-linecap="round"/></g>
+      <circle cx="100" cy="48" r="20" fill="#141416"/>
+    </g>
+  </svg>
+</header>
+</div>
+
+<main>
+<style>
+section{margin-top:26px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sh h2{font-size:22px}
+.lv{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.lv button{border-radius:10px;padding:0 14px;font-weight:900;color:var(--mut);min-height:40px}
+.lv button.sel{background:var(--blk);color:#fff}
+:root[data-theme=dark] .lv button.sel{background:var(--yel);color:var(--blk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lv button.sel{background:var(--yel);color:var(--blk)}}
+.progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.prog{text-align:left;background:var(--card);border-radius:20px;padding:16px;display:grid;gap:6px;border-top:8px solid var(--c);align-content:start}
+.prog h3{font-size:18px}
+.prog .m{font-size:14px;color:var(--mut);font-weight:700}
+.prog .ex{font-size:13px;color:var(--mut)}
+.prog .go{justify-self:start;margin-top:6px;background:var(--c);color:var(--blk);font-weight:900;border-radius:12px;padding:10px 18px;min-height:0}
+.prog .done{font-size:13px;font-weight:900;color:var(--red)}
+.ages{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.ages button{background:var(--card);border:3px solid transparent;border-radius:16px;padding:10px 12px;text-align:left;line-height:1.2}
+.ages b{display:block;font-weight:900;font-size:16px}
+.ages span{font-size:13px;color:var(--mut)}
+.ages button.sel{border-color:var(--red);background:var(--bg)}
+.anote{margin:10px 0 0;font-size:14px;color:var(--mut);border-left:4px solid var(--red);padding-left:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;min-height:36px;text-align:left}
+.chip:hover{border-color:var(--c)}
+.hint{font-size:12px;color:var(--mut)}
+dialog{border:0;border-radius:24px;padding:0;background:var(--bg);color:var(--ink);width:min(94vw,440px);overflow:hidden}
+dialog::backdrop{background:rgba(10,10,14,.6)}
+.dfig{background:var(--yel);display:grid;place-items:center;color:var(--blk)}
+.dfig svg{width:100%;max-width:340px;height:auto;display:block}
+.dbody{padding:16px 18px 18px;display:grid;gap:10px}
+.dbody h3{font-size:22px}
+.dbody p{margin:0}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.yt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--red);color:#fff;font-weight:900;text-decoration:none}
+.dadd{background:var(--blk);color:#fff;border-radius:12px;font-weight:900;min-height:48px}
+:root[data-theme=dark] .dadd{background:var(--yel);color:var(--blk)}
+.dclose{background:var(--card);border-radius:12px;padding:0 18px;font-weight:900}
+</style>
+<section>
+  <div class="sh"><h2>Жас санаты</h2></div>
+  <div class="ages" id="ages" role="group" aria-label="Жас санаты"></div>
+  <p class="anote" id="anote"></p>
+</section>
+<section>
+  <div class="sh"><h2>Бағдарлама таңдаңыз</h2>
+    <div class="lv" id="lv" role="group" aria-label="Деңгей"><button data-l="0">Жеңіл</button><button data-l="1" class="sel">Орташа</button><button data-l="2">Ауыр</button></div>
+  </div>
+  <div class="progs" id="progs"></div>
+</section>
+
+<style>
+.lib{display:grid;gap:14px}
+.cat h3{font-size:16px;margin-bottom:8px}
+.cat h3 span{font-family:Nunito,sans-serif;font-weight:700;color:var(--mut);font-size:13px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.lx{background:var(--card);border-radius:16px;padding:6px 6px 8px;display:grid;gap:2px;text-align:center;font-size:13px;font-weight:800;line-height:1.2;border:3px solid transparent;position:relative}
+.lx svg{width:100%;height:auto;background:var(--yel);border-radius:12px;color:var(--blk)}
+.lx.in{border-color:var(--red)}
+.lx.in::after{content:'✓';position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px}
+.my{background:var(--blk);color:#fff;border-radius:20px;padding:14px;display:grid;gap:10px;margin-bottom:14px}
+.my b{font-family:Unbounded,Nunito,sans-serif;font-size:17px}
+.my .row{display:flex;flex-wrap:wrap;gap:6px}
+.my .row button{background:rgba(255,255,255,.12);border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;min-height:36px}
+.my .acts{display:flex;gap:8px;flex-wrap:wrap}
+.my .acts .go2{background:var(--yel);color:var(--blk);font-weight:900;border-radius:12px;padding:0 20px}
+.my .acts .clr{color:#fff;opacity:.75;text-decoration:underline}
+.my small{opacity:.75}
+</style>
+<section>
+  <div class="sh"><h2>Барлық жаттығулар</h2><span id="libn" style="color:var(--mut);font-size:14px"></span></div>
+  <div class="my" id="my"></div>
+  <div class="lib" id="lib"></div>
+</section>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:150px;background:var(--card);border-radius:20px;padding:14px 12px 10px}
+.wd{display:grid;grid-template-rows:minmax(0,1fr) auto auto;height:100%;text-align:center;font-size:12px;gap:4px}
+.wd .col{display:flex;align-items:flex-end;justify-content:center}
+.wd i{display:block;width:70%;max-width:34px;border-radius:8px 8px 4px 4px;background:var(--red);min-height:4px}
+.wd.zero i{background:var(--line)}
+.wd b{font-size:13px}
+.wd span{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:26px}
+.safety{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+<style>
+.snd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--blk);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font-size:14px;margin-bottom:10px}
+.snd button{background:var(--yel);color:var(--blk);font-weight:900;border-radius:12px;padding:0 16px}
+.snd.ok{background:var(--card);color:var(--mut)}.snd.ok button{display:none}
+.alms{display:grid;gap:10px}
+.alm{background:var(--card);border-radius:20px;padding:14px;display:grid;gap:10px}
+.alm.off{opacity:.55}
+.atop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.atop input[type=time]{font:900 30px/1 Nunito,sans-serif;border:0;background:none;color:inherit;min-height:44px;padding:0;width:auto}
+.atop select{flex:1 1 160px;min-height:44px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;padding:0 10px}
+.sw{width:56px;height:32px;border-radius:99px;background:var(--line);position:relative;min-height:0;flex:none}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--red)}.sw.on::after{left:27px}
+.days{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.days button{width:44px;border-radius:12px;font-weight:900;font-size:13px;background:var(--bg);border:2px solid var(--line);color:var(--mut)}
+.days button.on{background:var(--blk);border-color:var(--blk);color:#fff}
+:root[data-theme=dark] .days button.on{background:var(--yel);border-color:var(--yel);color:var(--blk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .days button.on{background:var(--yel);border-color:var(--yel);color:var(--blk)}}
+.adel{margin-left:auto;color:var(--mut);font-size:14px;text-decoration:underline}
+.addal{background:var(--red);color:#fff;font-weight:900;border-radius:14px;padding:0 20px;min-height:50px;margin-top:10px}
+.awarn{font-size:13px;color:var(--mut);margin:10px 0 0}
+#alm{position:fixed;inset:0;z-index:10;background:var(--red);color:#fff;display:none;place-items:center;text-align:center;padding:24px}
+#alm.show{display:grid}
+#alm .t{font:900 clamp(56px,16vw,96px)/1 Nunito,sans-serif}
+#alm h2{font-size:clamp(26px,7vw,40px);margin:10px 0 6px}
+#alm .acts{display:grid;gap:10px;margin-top:24px;width:min(86vw,340px)}
+#alm .acts button{border-radius:16px;font-weight:900;min-height:56px;font-size:18px}
+#alm .b1{background:var(--yel);color:var(--blk)}#alm .b2{background:#fff;color:var(--blk)}#alm .b3{color:#fff;text-decoration:underline}
+</style>
+<section>
+  <div class="sh"><h2>Будильниктер</h2><span style="color:var(--mut);font-size:14px">күнделікті жаттығуға</span></div>
+  <div class="snd" id="snd"><span id="sndtxt">Будильник дыбысы өшірулі. Қосымша ашық тұрғанда шырылдауы үшін қосыңыз.</span><button id="sndbtn">Дыбысты қосу</button></div>
+  <div class="alms" id="alms"></div>
+  <button class="addal" id="addal">+ Будильник қосу</button>
+  <p class="awarn">Будильник қосымша экранда ашық тұрғанда шырылдайды. Уақыты өткеннен кейін 1 сағат ішінде ашсаңыз да еске салады.</p>
+</section>
+<section>
+  <div class="sh"><h2>Соңғы 7 күн</h2><span id="wsum" style="color:var(--mut);font-size:14px"></span></div>
+  <div class="week" id="week"></div>
+  <p class="note" id="note"></p>
+  <p class="safety">Ауырсыну, бас айналу не ентігу күшейсе — тоқтаңыз. Денсаулығыңызға қатысты шектеу болса, алдымен дәрігермен ақылдасыңыз.</p>
+</section>
+</main>
+
+<style>
+#run{position:fixed;inset:0;z-index:9;background:var(--rc,var(--red));color:var(--blk);display:none;grid-template-rows:auto minmax(0,1fr) auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
+#run.show{display:grid}
+#run.rest{--rc:#2b2b33;color:#fff}
+#run.prep{--rc:var(--yel)}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900}
+.rtop button{border-radius:12px;padding:0 14px;background:rgba(0,0,0,.15)}
+.tbar{height:8px;border-radius:99px;background:rgba(0,0,0,.18);margin-top:10px;overflow:hidden;grid-column:1/-1}
+.tbar i{display:block;height:100%;background:currentColor;transition:width .3s}
+.rmid{display:grid;place-items:center;text-align:center;gap:8px;align-content:center;max-width:620px;margin:0 auto;width:100%}
+.phase{font-weight:900;font-size:15px;opacity:.8}
+.rmid h2{font-size:clamp(28px,7vw,46px);overflow-wrap:anywhere}
+.stage{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.rfig{width:min(52vw,280px);height:auto;flex:0 1 auto}
+.ring{width:min(34vw,170px);aspect-ratio:1;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(40px,11vw,64px)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.tip{font-size:16px;font-weight:700;max-width:46ch;opacity:.9;margin:0}
+.next{font-size:14px;font-weight:700;opacity:.8}
+.rbot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-bottom:max(0px,env(safe-area-inset-bottom))}
+.rbot button{border-radius:16px;font-weight:900;padding:0 18px;min-height:56px;background:rgba(0,0,0,.15)}
+.rbot .pp{background:var(--blk);color:#fff;min-width:140px}
+#run.rest .rbot .pp{background:#fff;color:var(--blk)}
+.fin{display:none;text-align:center;gap:10px;place-items:center}
+#run.over .fin{display:grid}#run.over .rmid>:not(.fin),#run.over .rbot{display:none}
+.fin h2{font-size:clamp(30px,8vw,48px)}
+.fin button{background:var(--blk);color:#fff;border-radius:16px;font-weight:900;padding:0 24px;min-height:56px;margin-top:10px}
+</style>
+<div id="run" role="dialog" aria-modal="true" aria-labelledby="rname">
+  <div><div class="rtop"><span id="rprog"></span><button id="stop">Тоқтату</button></div><div class="tbar"><i id="tbar"></i></div></div>
+  <div class="rmid">
+    <div class="phase" id="rphase"></div>
+    <h2 id="rname"></h2>
+    <div class="stage"><svg class="rfig" id="rfig" viewBox="0 0 200 215" aria-hidden="true"></svg>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="10"/><circle id="rarc" cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7"/></svg><b id="rsec">0</b></div></div>
+    <p class="tip" id="rtip"></p>
+    <div class="next" id="rnext"></div>
+    <div class="fin"><h2>Жарайсыз!</h2><div id="fintxt"></div><button id="finok">Дайын</button></div>
+  </div>
+  <div class="rbot"><button id="prev" aria-label="Алдыңғы">‹ Артқа</button><button class="pp" id="pp">Кідірту</button><button id="skip" aria-label="Келесі">Келесі ›</button></div>
+</div>
+
+<dialog id="demo" aria-labelledby="dname">
+  <div class="dfig"><svg id="dfig" viewBox="0 0 200 215" aria-hidden="true"></svg></div>
+  <div class="dbody">
+    <h3 id="dname"></h3>
+    <p id="dtip"></p>
+    <button class="dadd" id="dadd"></button>
+    <div class="dacts"><a class="yt" id="dyt" href="#" target="_blank" rel="noopener">▶ YouTube-тан видео</a><button class="dclose" id="dclose">Жабу</button></div>
+    <div class="hint" id="dyttxt"></div>
+  </div>
+</dialog>
+
+<style>
+.ghead{background:var(--red);color:#fff;padding:20px 18px 16px}
+.ghead h3{font-size:24px}
+.ghead p{margin:6px 0 0;font-weight:700;opacity:.9}
+.steps{list-style:none;margin:0;padding:6px 18px;max-height:min(56vh,520px);overflow:auto}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border:0}
+.steps i{font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--blk);color:var(--yel);display:grid;place-items:center;font-weight:900}
+:root[data-theme=dark] .steps i{background:var(--yel);color:var(--blk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .steps i{background:var(--yel);color:var(--blk)}}
+.steps b{display:block}
+.steps span{font-size:15px;color:var(--mut)}
+.gfoot{padding:12px 18px 18px;display:grid;gap:8px}
+.gfoot .start{background:var(--red);color:#fff;font-weight:900;border-radius:14px;min-height:52px}
+.gfoot small{color:var(--mut);font-size:13px}
+</style>
+<div id="alm" role="alertdialog" aria-labelledby="almn"><div>
+  <div class="t" id="almt"></div><h2 id="almn">Жаттығу уақыты!</h2><div id="almp"></div>
+  <div class="acts"><button class="b1" id="almgo">Бастау</button><button class="b2" id="almsn">10 минуттан кейін</button><button class="b3" id="almx">Жабу</button></div>
+</div></div>
+<style>
+.aib{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:8;background:var(--blk);color:#fff;border-radius:999px;padding:0 20px 0 14px;min-height:56px;font-weight:900;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.aib i{width:30px;height:30px;border-radius:50%;background:var(--yel);color:var(--blk);display:grid;place-items:center;font-style:normal;font-size:13px}
+#ai{width:min(96vw,560px);height:min(88vh,720px);max-height:none;padding:0}
+#ai[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.aih{background:var(--blk);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aih b{font-family:Unbounded,Nunito,sans-serif;font-size:18px}
+.aih span{display:block;font-size:13px;opacity:.75}
+.aih button{color:#fff;font-size:26px;width:44px}
+.msgs{overflow-y:auto;padding:14px 14px 4px;display:flex;flex-direction:column;gap:10px}
+.msgs .m{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.45}
+.msgs .m.u{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:6px}
+.msgs .m.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+.msgs .m.err{background:transparent;color:var(--mut);font-size:14px;padding:4px}
+.aisug{display:flex;gap:6px;overflow-x:auto;padding:8px 14px}
+.aisug button{flex:none;border:2px solid var(--line);border-radius:999px;padding:0 12px;font-size:14px;font-weight:700;min-height:38px;background:var(--bg)}
+.aif{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
+.aif textarea{flex:1;font:inherit;font-size:16px;resize:none;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);color:inherit;min-height:48px;max-height:120px}
+.aif button{background:var(--red);color:#fff;font-weight:900;border-radius:14px;padding:0 16px;min-width:84px}
+</style>
+<button class="aib" id="aib"><i>ИИ</i>Сұрақ қою</button>
+<dialog id="ai" aria-labelledby="aititle">
+  <div class="aih"><div><b id="aititle">ИИ-жаттықтырушы</b><span>Жаттығу, тамақ, арықтау — кез келген сұрақ</span></div><button id="aiclose" aria-label="Жабу">×</button></div>
+  <div class="msgs" id="msgs"><div class="m a">Сәлем! Мен сіздің ИИ-жаттықтырушыңызбын. Жаттығу техникасы, тамақтану, арықтау, ұйқы немесе басқа кез келген тақырып бойынша сұраңыз.</div></div>
+  <div class="aisug" id="aisug"></div>
+  <form class="aif" id="aif"><textarea id="aiq" rows="1" placeholder="Сұрағыңызды жазыңыз…" aria-label="Сұрақ" maxlength="1500"></textarea><button id="aisend">Жіберу</button></form>
+</dialog>
+<dialog id="guide" aria-labelledby="gtitle">
+  <div class="ghead"><h3 id="gtitle">Арықтау жолы</h3><p>Қатаң диета емес — күн сайынғы кішкентай әдеттер.</p></div>
+  <ol class="steps" id="steps"></ol>
+  <div class="gfoot">
+    <button class="start" id="gstart">Май жағу жаттығуын бастау</button>
+    <button class="dclose" id="gclose">Жабу</button>
+    <small>Созылмалы ауруыңыз болса не көп салмақ тастағыңыз келсе, дәрігермен не диетологпен ақылдасыңыз.</small>
+  </div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const WD=['Жс','Дс','Сс','Ср','Бс','Жм','Сб'];
+
+const EX={
+  nr:['Мойын мен иықты айналдыру','Басыңызды ақырын шеңбер бойымен айналдырыңыз, сосын иықты алға-артқа айналдырыңыз.'],
+  jj:['Секіріп қол-аяқты ашу','Секіріп, аяқты иық енінен кең ашып, қолды бас үстінде қосыңыз. Қайтадан жинаңыз.'],
+  hk:['Тізені жоғары көтеріп жүгіру','Орныңызда жүгіріңіз, тізені бел деңгейіне дейін көтеріңіз. Қолмен қоса жұмыс жасаңыз.'],
+  sq:['Отырып-тұру (присед)','Аяқ иық енінде. Орындыққа отырғандай жамбасты артқа апарыңыз, тізе аяқ ұшынан шықпасын.'],
+  pu:['Жерден итерілу','Дене түп-түзу. Кеудені еденге жақындатып, итеріліп көтеріліңіз. Қиын болса — тізеден жасаңыз.'],
+  pl:['Планка','Шынтақ иықтың астында, дене басыңнан өкшеге дейін түзу сызық. Бел түспесін, тыныс алыңыз.'],
+  lu:['Шабуыл қадамы','Бір аяқпен алға үлкен қадам басып, екі тізені 90° бүгіңіз. Кезекпен ауыстырыңыз.'],
+  gb:['Жамбасты көтеру','Шалқаңыздан жатып, тізені бүгіңіз. Жамбасты жоғары көтеріп, бөксені қысыңыз да, баяу түсіріңіз.'],
+  mc:['Тауға өрмелеу','Итерілу қалпында тұрып, тізені кезекпен кеудеге қарай жылдам тартыңыз.'],
+  cr:['Пресс бұрау','Шалқаңыздан жатып, тізені бүгіңіз. Иықты еденнен көтеріп, пресспен бұралыңыз. Мойынды тартпаңыз.'],
+  bc:['Велосипед','Шынтақты қарама-қарсы тізеге кезекпен жақындатыңыз, аяқпен велосипед тепкендей қозғаңыз.'],
+  lr:['Аяқ көтеру','Шалқаңыздан жатып, түзу аяқты баяу 90°-қа көтеріп, еденге тигізбей түсіріңіз. Бел еденге жабысып тұрсын.'],
+  sp:['Бүйірлік планка','Бір шынтаққа сүйеніп, денені бүйірмен түзу ұстаңыз. Жартысында жағын ауыстырыңыз.'],
+  wl:['Қабырғаға сүйеніп отыру','Арқаны қабырғаға тіреп, тізе 90° болғанша төмен түсіп, сол күйде тұрыңыз.'],
+  tr:['Орындықпен трицепс','Орындықтың шетіне қолмен сүйеніп, шынтақты артқа бүгіп төмен түсіп, көтеріліңіз.'],
+  st1:['Алға еңкею','Аяқты түзу ұстап, баяу алға еңкейіңіз. Ауыртпай, тыныс алып тұрыңыз.'],
+  st2:['Мысық-сиыр','Төрт аяқтап тұрып, дем алғанда арқаны иіп, дем шығарғанда доғаша дөңестеңіз.'],
+  st3:['Бала позасы','Тізерлеп отырып, қолды алға созып, маңдайды еденге тигізіңіз. Терең тыныс алыңыз.'],
+  st4:['Иық пен кеудені созу','Бір қолды кеуде алдынан көлденең тартып ұстаңыз. Жартысында ауыстырыңыз.'],
+  st5:['Сан бұлшықетін созу','Тұрып, бір аяқтың өкшесін бөксеге тартып ұстаңыз. Жартысында ауыстырыңыз.'],
+  mw:['Орнында адымдау','Орныңызда жүргендей тізені кезекпен көтеріңіз, қолды қоса сермеңіз. Секірмейсіз.'],
+  ar:['Қолды айналдыру','Қолды екі жаққа созып, кішкене шеңбер жасап айналдырыңыз. Жартысында бағытын ауыстырыңыз.'],
+  cf:['Аяқ ұшына көтерілу','Түзу тұрып, баяу аяқ ұшына көтеріліп, баяу түсіңіз. Керек болса, орындыққа сүйеніңіз.'],
+  bal:['Бір аяқпен тұру','Бір тізені көтеріп, тепе-теңдікті ұстаңыз. Жартысында аяқты ауыстырыңыз. Қасыңызда тірек болсын.'],
+  cs:['Орындықтан тұру','Орындыққа отырып, қолды алға созыңыз. Қолға сүйенбей тұрып, баяу қайта отырыңыз.'],
+  wp:['Қабырғадан итерілу','Қабырғаға бір қадам жерде тұрып, алақанды қабырғаға қойыңыз. Кеудені жақындатып, итеріліңіз.'],
+  bk:['Аяқты артқа сермеу','Төрт аяқтап тұрып, бүгілген бір аяқты өкшесімен жоғары итеріңіз. Бел иілмесін. Жартысында ауыстырыңыз.'],
+  sl:['Бүйірге шабуыл','Аяқты кең ашып, салмақты бір аяққа ауыстырып отырыңыз, екінші аяқ түзу. Кезекпен ауыстырыңыз.'],
+  jsq:['Секіріп отырып-тұру','Присед жасап, жоғары секіріңіз. Жерге жұмсақ, тізені бүгіп түсіңіз.'],
+  bur:['Бёрпи','Отырып, қолды жерге қойыңыз, аяқпен артқа секіріп планкаға тұрыңыз, қайта жинап, жоғары секіріңіз.'],
+  sk:['Конькиші секірісі','Бір аяқтан екінші аяққа бүйірге секіріңіз, артқы аяқты айқастыра апарыңыз.'],
+  bk2:['Бокс соққылары','Қолды бет алдында ұстап, кезекпен алға жылдам соққы жасаңыз. Іш бұлшықеті қысулы.'],
+  jr:['Секіртпесіз секіру','Секіртпе айналдырғандай білекті айналдырып, аяқ ұшымен жеңіл секіріңіз.'],
+  ws:['Супермен','Етпетіңізден жатып, қол мен аяқты бір мезгілде еденнен көтеріп, 2 секунд ұстап, түсіріңіз.'],
+  ich:['Құс-ит','Төрт аяқтап тұрып, бір қолды алға, қарама-қарсы аяқты артқа созыңыз. Кезекпен ауыстырыңыз.'],
+  hh:['Жамбасты айналдыру','Қолды белге қойып, жамбаспен үлкен шеңбер сызыңыз. Жартысында бағытын ауыстырыңыз.'],
+  sbd:['Бүйірге еңкею','Бір қолды бас үстіне көтеріп, қарсы жаққа ақырын еңкейіңіз. Кезекпен ауыстырыңыз.'],
+  rlu:['Артқа шабуыл','Бір аяқпен артқа үлкен қадам басып, тізені еденге жақындатыңыз. Тізеге жеңілірек.'],
+  ssq:['Сумо присед','Аяқты кең ашып, аяқ ұшын сыртқа бұрыңыз. Арқаны түзу ұстап, төмен отырыңыз.'],
+  glr:['Бүйірден аяқ көтеру','Бүйіріңізбен жатып, үстіңгі түзу аяқты баяу көтеріп, түсіріңіз. Жартысында жағын ауыстырыңыз.'],
+  tdl:['Иықты түрту','Итерілу қалпында тұрып, бір қолмен қарсы иықты кезекпен түртіңіз. Жамбас шайқалмасын.'],
+  hs:['Отырып алға созылу','Еденде аяқты түзу созып отырыңыз. Арқаны түзу ұстап, аяқ ұшына қарай созылыңыз.'],
+  cbr:['Кобра','Етпетіңізден жатып, алақанды иық астына қойып, кеудені ақырын көтеріңіз. Жамбас еденде қалсын.'],
+  bfl:['Көбелек','Еденде отырып, табанды біріктіріңіз. Тізені ақырын жоғары-төмен қағыңыз.'],
+  tsl:['Қарлығаш','Бір аяқта тұрып, денені алға еңкейтіп, екінші аяқты артқа түзу созыңыз. Тірек ұстауға болады.'],
+  kpu:['Тізеден итерілу','Тізені еденге қойып, денені тізеден басқа дейін түзу ұстап итеріліңіз. Бастаушыларға арналған.'],
+  dbug:['Өлі қоңыз','Шалқаңыздан жатып, қол мен тізені жоғары көтеріңіз. Қарама-қарсы қол мен аяқты кезекпен созыңыз.'],
+  kt:['Отырып тізе тарту','Еденде отырып, қолмен артқа сүйеніңіз. Тізені кеудеге тартып, қайта созыңыз.']
+};
+const RU={nr:'разминка шеи и плеч',jj:'прыжки ноги вместе ноги врозь',hk:'бег с высоким подниманием колен',sq:'приседания',pu:'отжимания',pl:'планка на локтях',lu:'выпады',gb:'ягодичный мостик',mc:'скалолаз упражнение',cr:'скручивания на пресс',bc:'велосипед упражнение на пресс',lr:'подъем ног лежа',sp:'боковая планка',wl:'стульчик у стены',tr:'обратные отжимания от стула',st1:'наклон вперед растяжка',st2:'кошка-корова упражнение',st3:'поза ребенка',st4:'растяжка плеча',st5:'растяжка квадрицепса стоя',mw:'ходьба на месте упражнение',ar:'вращение руками упражнение',cf:'подъем на носки',bal:'упражнение на баланс стоя на одной ноге',cs:'вставание со стула упражнение для пожилых',wp:'отжимания от стены',bk:'махи ногой назад на четвереньках',sl:'боковые выпады',jsq:'приседания с выпрыгиванием',bur:'берпи',sk:'конькобежец упражнение',bk2:'бой с тенью',jr:'прыжки как со скакалкой',ws:'упражнение супермен',ich:'птица-собака упражнение',hh:'вращение тазом',sbd:'наклоны в стороны',rlu:'обратные выпады',ssq:'сумо приседания',glr:'махи ногой лежа на боку',tdl:'планка с касанием плеч',hs:'наклон к ногам сидя',cbr:'поза кобры',bfl:'упражнение бабочка растяжка',tsl:'ласточка упражнение',kpu:'отжимания с колен',dbug:'мертвый жук упражнение',kt:'подтягивание коленей сидя'};
+// animated demo poses: angles in degrees, 0 = down, 90 = forward, 180 = up
+const PO={
+  jj:{v:'f',p:.9,A:{x:100,y:132,T:180,a1:15,f1:10,a2:-15,f2:-10,l1:5,s1:5,l2:-5,s2:-5},B:{y:128,a1:165,f1:175,a2:-165,f2:-175,l1:22,s1:22,l2:-22,s2:-22}},
+  hk:{p:.6,A:{x:100,y:132,T:180,a1:-40,f1:50,a2:40,f2:130,l1:100,s1:0,l2:0,s2:0},B:{a1:40,f1:130,a2:-40,f2:50,l1:0,l2:100}},
+  sq:{p:2.2,A:{x:100,y:132,T:180,a1:90,f1:90,a2:90,f2:90,l1:0,s1:0,l2:0,s2:0},B:{x:80,y:152,T:150,a1:100,f1:100,a2:100,f2:100,l1:60,s1:-21,l2:60,s2:-21}},
+  pu:{p:2,A:{x:76,y:168,T:114,a1:0,f1:0,a2:0,f2:0,l1:-65.6,s1:-65.6,l2:-65.6,s2:-65.6},B:{y:185,T:100.4,a1:-60,f1:67.5,a2:-60,f2:67.5,l1:-78.9,s1:-78.9,l2:-78.9,s2:-78.9}},
+  pl:{p:3,A:{x:76,y:182,T:103.8,a1:0,f1:90,a2:0,f2:90,l1:-76.4,s1:-76.4,l2:-76.4,s2:-76.4},B:{y:181,T:104.4}},
+  lu:{p:2.4,A:{x:100,y:132,T:180,a1:5,f1:5,a2:-5,f2:-5,l1:0,s1:0,l2:0,s2:0},B:{y:160,l1:80,s1:0,l2:-20,s2:-80}},
+  gb:{p:2.4,A:{x:95,y:192,T:-90,a1:90,f1:90,a2:90,f2:90,l1:136.8,s1:21.5,l2:136.8,s2:21.5},B:{y:160,T:-57.4,a1:80,a2:80,l1:95,s1:13,l2:95,s2:13}},
+  mc:{p:.6,A:{x:76,y:168,T:114,a1:0,f1:0,a2:0,f2:0,l1:-65.6,s1:-65.6,l2:60,s2:-80},B:{l1:60,s1:-80,l2:-65.6,s2:-65.6}},
+  cr:{p:2.4,A:{x:100,y:192,T:-90,a1:90,f1:60,a2:90,f2:60,l1:136.8,s1:21.5,l2:136.8,s2:21.5},B:{T:-125,a1:110,f1:80,a2:110,f2:80}},
+  bc:{p:1.4,A:{x:100,y:192,T:-120,a1:-150,f1:120,a2:-150,f2:120,l1:150,s1:60,l2:100,s2:100},B:{T:-128,l1:100,s1:100,l2:150,s2:60}},
+  lr:{p:2.6,A:{x:100,y:194,T:-90,a1:90,f1:90,a2:90,f2:90,l1:95,s1:95,l2:95,s2:95},B:{l1:175,s1:175,l2:175,s2:175}},
+  sp:{v:'f',p:3,A:{x:106,y:182,T:-103.2,a1:0,f1:-90,a2:180,f2:180,l1:76.9,s1:76.9,l2:76.9,s2:76.9},B:{y:185,T:-101,l1:80,s1:80,l2:80,s2:80}},
+  wl:{p:3,ex:'wall',A:{x:75,y:165,T:180,a1:20,f1:60,a2:20,f2:60,l1:90,s1:0,l2:90,s2:0},B:{y:166,f1:70,f2:70}},
+  tr:{p:2.2,ex:'chair',A:{x:64,y:158,T:185,a1:0,f1:0,a2:0,f2:0,l1:80,s1:10,l2:80,s2:10},B:{y:180,a1:-50,f1:56.8,a2:-50,f2:56.8,l1:60,s1:90,l2:60,s2:90}},
+  nr:{v:'f',p:3,A:{x:100,y:132,T:180,a1:10,f1:10,a2:-10,f2:-10,l1:8,s1:8,l2:-8,s2:-8,hd:-7},B:{hd:7,a1:25,a2:-25}},
+  st1:{p:4,A:{x:100,y:132,T:180,a1:180,f1:180,a2:180,f2:180,l1:0,s1:0,l2:0,s2:0},B:{T:60,a1:-20,f1:-40,a2:-20,f2:-40}},
+  st2:{p:4,A:{x:70,y:164,T:111,a1:0,f1:0,a2:0,f2:0,l1:0,s1:-90,l2:0,s2:-90,hd:4},B:{T:118,hd:-4}},
+  st3:{p:4,A:{x:60,y:178,T:70,a1:90,f1:90,a2:90,f2:90,l1:60,s1:-90,l2:60,s2:-90},B:{y:176,T:73}},
+  st4:{v:'f',p:4,A:{x:100,y:132,T:180,a1:-90,f1:-90,a2:-30,f2:-100,l1:6,s1:6,l2:-6,s2:-6},B:{a1:-95,f1:-95,a2:-35,f2:-108}},
+  st5:{p:4,A:{x:100,y:132,T:180,a1:-30,f1:-10,a2:150,f2:170,l1:-10,s1:-170,l2:0,s2:0},B:{a2:160,f2:178}},
+  mw:{p:1.1,A:{x:100,y:132,T:180,a1:-25,f1:20,a2:25,f2:70,l1:60,s1:0,l2:0,s2:0},B:{a1:25,f1:70,a2:-25,f2:20,l1:0,l2:60}},
+  ar:{v:'f',p:.8,A:{x:100,y:132,T:180,a1:80,f1:80,a2:-80,f2:-80,l1:8,s1:8,l2:-8,s2:-8},B:{a1:100,f1:100,a2:-100,f2:-100}},
+  cf:{p:1.8,A:{x:100,y:132,T:180,a1:5,f1:5,a2:-5,f2:-5,l1:0,s1:0,l2:0,s2:0},B:{y:122}},
+  bal:{p:3,A:{x:100,y:132,T:180,a1:80,f1:85,a2:-80,f2:-85,l1:90,s1:0,l2:0,s2:0},B:{x:98,T:178,a1:88,a2:-88}},
+  cs:{p:3,ex:'chair',A:{x:62,y:158,T:165,a1:90,f1:90,a2:90,f2:90,l1:90,s1:0,l2:90,s2:0},B:{x:90,y:132,T:180,l1:0,l2:0}},
+  wp:{p:2,ex:'wallR',A:{x:103,y:136,T:160,a1:90,f1:90,a2:90,f2:90,l1:-20,s1:-20,l2:-20,s2:-20},B:{x:114,y:141,T:150,a1:40,f1:144.7,a2:40,f2:144.7,l1:-30,s1:-30,l2:-30,s2:-30}},
+  bk:{p:1.4,A:{x:70,y:164,T:111,a1:0,f1:0,a2:0,f2:0,l1:0,s1:-90,l2:0,s2:-90},B:{l1:-90,s1:-170}},
+  sl:{v:'f',p:2.4,A:{x:100,y:132,T:180,a1:20,f1:150,a2:-20,f2:-150,l1:6,s1:6,l2:-6,s2:-6},B:{x:88,y:145,l1:43,s1:43,l2:-35,s2:5}},
+  jsq:{p:1.3,A:{x:80,y:152,T:150,a1:30,f1:30,a2:30,f2:30,l1:60,s1:-21,l2:60,s2:-21},B:{x:100,y:118,T:180,a1:170,f1:175,a2:170,f2:175,l1:0,s1:0,l2:0,s2:0}},
+  bur:{p:3.4,K:[{x:100,y:132,T:180,a1:5,f1:5,a2:5,f2:5,l1:0,s1:0,l2:0,s2:0},{x:85,y:160,T:125,a1:-5,f1:10,a2:-5,f2:10,l1:70,s1:-30,l2:70,s2:-30},{x:76,y:168,T:114,a1:0,f1:0,a2:0,f2:0,l1:-65.6,s1:-65.6,l2:-65.6,s2:-65.6},{x:85,y:160,T:125,a1:-5,f1:10,a2:-5,f2:10,l1:70,s1:-30,l2:70,s2:-30},{x:100,y:118,T:180,a1:170,f1:175,a2:170,f2:175,l1:0,s1:0,l2:0,s2:0}]},
+  sk:{v:'f',p:1.2,A:{x:80,y:134,T:172,a1:60,f1:60,a2:20,f2:20,l1:-30,s1:-60,l2:8,s2:0},B:{x:120,T:188,a1:-20,f1:-20,a2:-60,f2:-60,l1:-8,s1:0,l2:30,s2:60}},
+  bk2:{p:.7,A:{x:100,y:132,T:175,a1:40,f1:160,a2:30,f2:165,l1:15,s1:0,l2:-15,s2:0},B:{a1:90,f1:90}},
+  jr:{p:.45,A:{x:100,y:132,T:180,a1:20,f1:70,a2:20,f2:70,l1:0,s1:5,l2:0,s2:5},B:{y:124,f1:90,f2:90,s1:-5,s2:-5}},
+  ws:{p:2.4,A:{x:100,y:194,T:90,a1:90,f1:90,a2:90,f2:90,l1:-90,s1:-90,l2:-90,s2:-90},B:{T:100,a1:105,f1:108,a2:105,f2:108,l1:-100,s1:-103,l2:-100,s2:-103}},
+  ich:{p:4,K:[{x:70,y:164,T:111,a1:0,f1:0,a2:0,f2:0,l1:0,s1:-90,l2:0,s2:-90},{x:70,y:164,T:111,a1:0,f1:0,a2:0,f2:0,l1:0,s1:-90,l2:0,s2:-90,a1:90,f1:90,l2:-90,s2:-90},{x:70,y:164,T:111,a1:0,f1:0,a2:0,f2:0,l1:0,s1:-90,l2:0,s2:-90},{x:70,y:164,T:111,a1:0,f1:0,a2:0,f2:0,l1:0,s1:-90,l2:0,s2:-90,a2:90,f2:90,l1:-90,s1:-90}]},
+  hh:{v:'f',p:1.6,A:{x:93,y:132,T:186,a1:45,f1:-60,a2:-45,f2:60,l1:10,s1:10,l2:-10,s2:-10},B:{x:107,T:174}},
+  sbd:{v:'f',p:3,A:{x:100,y:132,T:180,a1:170,f1:175,a2:-10,f2:-10,l1:10,s1:10,l2:-10,s2:-10},B:{T:200,a1:225,f1:235,a2:-20,f2:-20}},
+  rlu:{p:2.4,A:{x:100,y:132,T:180,a1:5,f1:5,a2:-5,f2:-5,l1:0,s1:0,l2:0,s2:0},B:{y:160,l1:-20,s1:-80,l2:80,s2:0}},
+  ssq:{v:'f',p:2.2,A:{x:100,y:132,T:180,a1:20,f1:150,a2:-20,f2:-150,l1:15,s1:15,l2:-15,s2:-15},B:{y:152,l1:55,s1:10,l2:-55,s2:-10}},
+  glr:{p:2,A:{x:100,y:192,T:-90,a1:-150,f1:-170,a2:90,f2:90,l1:90,s1:90,l2:90,s2:90},B:{l1:112,s1:112}},
+  tdl:{p:2.4,K:[{x:76,y:168,T:114,a1:0,f1:0,a2:0,f2:0,l1:-65.6,s1:-65.6,l2:-65.6,s2:-65.6},{x:76,y:168,T:114,a1:0,f1:0,a2:0,f2:0,l1:-65.6,s1:-65.6,l2:-65.6,s2:-65.6,a1:45,f1:-60},{x:76,y:168,T:114,a1:0,f1:0,a2:0,f2:0,l1:-65.6,s1:-65.6,l2:-65.6,s2:-65.6},{x:76,y:168,T:114,a1:0,f1:0,a2:0,f2:0,l1:-65.6,s1:-65.6,l2:-65.6,s2:-65.6,a2:45,f2:-60}]},
+  hs:{p:4,A:{x:70,y:194,T:180,a1:90,f1:90,a2:90,f2:90,l1:90,s1:90,l2:90,s2:90},B:{T:125,a1:80,f1:85,a2:80,f2:85}},
+  cbr:{p:4,A:{x:100,y:196,T:93,a1:-90,f1:90,a2:-90,f2:90,l1:-90,s1:-90,l2:-90,s2:-90},B:{T:125,a1:-60,f1:30,a2:-60,f2:30}},
+  bfl:{v:'f',p:1.2,A:{x:100,y:190,T:180,a1:10,f1:-10,a2:-10,f2:10,l1:100,s1:-110,l2:-100,s2:110},B:{l1:92,s1:-115,l2:-92,s2:115}},
+  tsl:{p:3.2,A:{x:100,y:132,T:180,a1:5,f1:5,a2:5,f2:5,l1:0,s1:0,l2:0,s2:0},B:{x:95,T:90,a1:0,f1:0,a2:0,f2:0,l1:-90,s1:-90}},
+  kpu:{p:2,A:{x:86.3,y:177,T:128.7,a1:0,f1:0,a2:0,f2:0,l1:-51.4,s1:-150,l2:-51.4,s2:-150},B:{y:187.5,T:111.8,a1:-55,f1:62,a2:-55,f2:62,l1:-68.2,l2:-68.2}},
+  dbug:{p:4,K:[{x:100,y:194,T:-90,a1:180,f1:180,a2:180,f2:180,l1:180,s1:90,l2:180,s2:90},{x:100,y:194,T:-90,a1:180,f1:180,a2:180,f2:180,l1:180,s1:90,l2:180,s2:90,a1:-100,f1:-95,l2:100,s2:100},{x:100,y:194,T:-90,a1:180,f1:180,a2:180,f2:180,l1:180,s1:90,l2:180,s2:90},{x:100,y:194,T:-90,a1:180,f1:180,a2:180,f2:180,l1:180,s1:90,l2:180,s2:90,a2:-100,f2:-95,l1:100,s1:100}]},
+  kt:{p:1.6,A:{x:100,y:196,T:-160,a1:-30,f1:-40,a2:-30,f2:-40,l1:100,s1:85,l2:100,s2:85},B:{l1:150,s1:40,l2:150,s2:40}}
+};
+for(const k in PO){const d=PO[k];if(d.K){d.K=d.K.map(x=>({...d.K[0],...x}))}else{d.B={...d.A,...d.B};d.K=[d.A,d.B]}}
+const rad=a=>a*Math.PI/180,dir=(p,a,l)=>[p[0]+Math.sin(rad(a))*l,p[1]+Math.cos(rad(a))*l];
+function fig(svg,key,t,ink,back){
+  const d=PO[key];if(!d)return;
+  const n=d.K.length,ph=((t/d.p)%1+1)%1*n,i=Math.floor(ph),k=.5-.5*Math.cos(Math.PI*(ph-i)),K0=d.K[i],K1=d.K[(i+1)%n],P={};
+  for(const q in K0)P[q]=K0[q]+((K1[q]??K0[q])-K0[q])*k;
+  const hip=[P.x,P.y],neck=dir(hip,P.T,50),head=dir(neck,P.T,13);head[0]+=P.hd||0;
+  const ln=(a,b,w,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const limb=(o,a,b,l1,l2,c,w)=>{const m=dir(o,a,l1),e=dir(m,b,l2);return ln(o,m,w,c)+ln(m,e,w,c)};
+  const bk=d.v==='f'?ink:back;
+  let s=`<line x1="0" y1="205" x2="200" y2="205" stroke="${ink}" stroke-opacity=".25" stroke-width="3"/>`;
+  if(d.ex==='wall')s+=`<rect x="52" y="40" width="12" height="165" fill="${ink}" opacity=".25"/>`;
+  if(d.ex==='wallR')s+=`<rect x="176" y="40" width="12" height="165" fill="${ink}" opacity=".25"/>`;
+  if(d.ex==='chair')s+=`<path d="M14 164h52M20 164v40M60 164v40M18 164V110" stroke="${ink}" stroke-opacity=".3" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+  s+=limb(neck,P.a2,P.f2,28,26,bk,9)+limb(hip,P.l2,P.s2,34,34,bk,11);
+  s+=ln(hip,neck,15,ink)+`<circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="12" fill="${ink}"/>`;
+  s+=limb(hip,P.l1,P.s1,34,34,ink,11)+limb(neck,P.a1,P.f1,28,26,ink,9);
+  svg.innerHTML=s;
+}
+let demoKey=null;
+function openDemo(k){
+  demoKey=k;$('dname').textContent=EX[k][0];$('dtip').textContent=EX[k][1];
+  $('dyt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(RU[k]+' техника выполнения');
+  $('dyttxt').textContent='YouTube-та «'+RU[k]+'» бойынша видеолар ашылады.';
+  setDadd();
+  try{$('demo').showModal()}catch(e){}
+  const t0=performance.now();
+  (function an(now){if(demoKey!==k)return;fig($('dfig'),k,(now-t0)/1000,'#141416','rgba(20,20,22,.45)');requestAnimationFrame(an)})(t0);
+}
+$('dclose').addEventListener('click',()=>$('demo').close());
+function myList(){return (stats().custom||[]).filter(e=>EX[e])}
+function setDadd(){const inn=myList().includes(demoKey);$('dadd').textContent=inn?'✓ Менің жаттығуымда (алып тастау)':'+ Менің жаттығуыма қосу'}
+function toggleMy(k){const l=myList(),n=l.includes(k)?l.filter(x=>x!==k):[...l,k].slice(0,20);save({...stats(),custom:n})}
+$('dadd').addEventListener('click',()=>{toggleMy(demoKey);setDadd()});
+const CATS=[['Кардио',['jj','hk','mw','jr','sk','bk2','bur','jsq','mc']],['Аяқ пен бөксе',['sq','ssq','lu','rlu','sl','gb','bk','glr','wl','cf','cs']],['Қол мен кеуде',['pu','kpu','wp','tr','tdl','ar']],['Пресс',['cr','bc','lr','pl','sp','dbug','kt']],['Арқа',['ws','ich','tsl']],['Созылу',['nr','hh','sbd','st1','st2','st3','st4','st5','hs','cbr','bfl']],['Тепе-теңдік',['bal','tsl','cf']]];
+function customProg(){return {id:'custom',ages:AGES.map(a=>a.id),name:'Менің жаттығуым',c:'#ffffff',ex:myList(),work:40,rest:15,rounds:2,txt:'Өзіңіз құрастырған жаттығу'}}
+let libDrawn=false;
+function renderLib(){
+  const my=myList();
+  $('libn').textContent=Object.keys(EX).length+' жаттығу';
+  $('my').innerHTML=my.length?`<b>Менің жаттығуым · ${my.length}</b><div class="row">${my.map(e=>`<button data-rm="${e}" aria-label="Алып тастау: ${esc(EX[e][0])}">${esc(EX[e][0])} ×</button>`).join('')}</div><div class="acts"><button class="go2" id="mygo">Бастау · ~${Math.round(plan(customProg()).total/60)} мин</button><button class="clr" id="myclr">Тазалау</button></div>`
+    :`<b>Өз жаттығуыңызды құрастырыңыз</b><small>Төмендегі жаттығуды басып, «+ Менің жаттығуыма қосу» батырмасын басыңыз. Таңдағандарыңыз бір бағдарлама болып жиналады.</small>`;
+  document.querySelectorAll('#lib .lx').forEach(x=>x.classList.toggle('in',my.includes(x.dataset.e)));
+  if(libDrawn)return;libDrawn=true;
+  $('lib').innerHTML=CATS.map(([n,l])=>`<div class="cat"><h3>${n} <span>· ${l.length}</span></h3><div class="lgrid">${l.map(e=>`<button class="lx ${my.includes(e)?'in':''}" data-e="${e}"><svg viewBox="0 0 200 215" data-fig="${e}" aria-hidden="true"></svg>${esc(EX[e][0])}</button>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('#lib [data-fig]').forEach(sv=>fig(sv,sv.dataset.fig,PO[sv.dataset.fig].p*.5,'#141416','rgba(20,20,22,.45)'));
+}
+$('lib').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)openDemo(b.dataset.e)});
+$('my').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){toggleMy(r.dataset.rm);return}if(e.target.id==='mygo'&&myList().length)start('custom');if(e.target.id==='myclr')save({...stats(),custom:[]})});
+$('demo').addEventListener('close',()=>{demoKey=null});
+const AGES=[
+  {id:'kid',name:'Балалар',sub:'7–12 жас',lv:[-5,0,5],xr:0,note:'Ересектің қасында, ойын ретінде жасаңыз. Шаршаса — демалсын. Балаға күніне кемінде 1 сағат белсенді қозғалыс керек.'},
+  {id:'teen',name:'Жасөспірім',sub:'13–17 жас',lv:[-10,0,10],xr:1,note:'Ауыр гантель қажет емес — өз салмағыңызбен жаттығу жеткілікті. Техниканы жылдамдықтан маңызды деп біліңіз.'},
+  {id:'adult',name:'Ересек',sub:'18–49 жас',lv:[-10,0,15],xr:1,note:'Аптасына 3–5 рет жаттығып, арасында демалыс күндерін қалдырыңыз.'},
+  {id:'mid',name:'50–64 жас',sub:'буынды аяйтын',lv:[-10,0,10],xr:0,note:'Секірусіз, буынға жеңіл жаттығулар. Тізе не арқа ауырса, қозғалыс ауқымын азайтыңыз.'},
+  {id:'sen',name:'65+ жас',sub:'орындықпен',lv:[-5,0,5],xr:0,note:'Орындықты қабырғаға тіреп қойыңыз, тепе-теңдік жаттығуында бір қолмен сүйеніңіз. Бастамас бұрын дәрігермен ақылдасыңыз.'}
+];
+const PROGS=[
+  {id:'kfun',ages:['kid'],name:'Көңілді таң',c:'#ffe14d',ex:['jj','sq','hk','bal','mc','st1'],work:25,rest:15,rounds:1,txt:'Ұйқыны ашатын ойын-жаттығу'},
+  {id:'kjump',ages:['kid'],name:'Секірмек',c:'#ff9f0a',ex:['jj','hk','lu','jj','sq'],work:25,rest:15,rounds:2,txt:'Энергияны шығаратын белсенді ойын'},
+  {id:'kflex',ages:['kid'],name:'Икемділік',c:'#bf5af2',ex:['st2','st3','st5','bal','st1'],work:25,rest:5,rounds:1,txt:'Созылу мен тепе-теңдік'},
+  {id:'morning',ages:['teen','adult'],name:'Таңғы ширату',c:'#ffe14d',ex:['nr','jj','sq','hk','pl','st1'],work:30,rest:10,rounds:1,txt:'Ұйқыны ашып, денені оятады'},
+  {id:'full',ages:['teen','adult'],name:'Толық дене',c:'#ff2d55',ex:['jj','sq','pu','lu','gb','mc','pl','tr'],work:40,rest:15,rounds:2,txt:'Барлық бұлшықетке жүктеме'},
+  {id:'burn',ages:['teen','adult'],name:'Май жағу',c:'#30d158',ex:['jj','sq','hk','lu','mc','jj','sq','hk'],work:40,rest:20,rounds:2,txt:'Жүрек соғысын көтеретін кардио'},
+  {id:'abs',ages:['teen','adult'],name:'Пресс',c:'#5ac8fa',ex:['cr','pl','bc','lr','sp','mc'],work:35,rest:15,rounds:2,txt:'Іш пен бел бұлшықеттері'},
+  {id:'legs',ages:['adult'],name:'Аяқ пен бөксе',c:'#ff9f0a',ex:['sq','lu','gb','wl','hk','sq'],work:40,rest:15,rounds:2,txt:'Аяқ, сан, бөксе'},
+  {id:'stretch',ages:['teen','adult','mid'],name:'Кешкі созылу',c:'#bf5af2',ex:['nr','st2','st3','st4','st5','st1'],work:40,rest:5,rounds:1,txt:'Ұйқы алдында босаңсу'},
+  {id:'kbox',ages:['kid'],name:'Бокс ойыны',c:'#ff2d55',ex:['bk2','jr','sk','bk2','jj','kt'],work:25,rest:15,rounds:2,txt:'Батыр боксшы болып ойнаймыз'},
+  {id:'kani',ages:['kid'],name:'Жануарлар йогасы',c:'#30d158',ex:['cbr','st2','bfl','bk','st3','ich'],work:25,rest:5,rounds:1,txt:'Кобра, мысық, көбелек, құс-ит'},
+  {id:'hiit',ages:['teen','adult'],name:'HIIT',c:'#ff2d55',ex:['bur','jsq','sk','mc','bk2','jr'],work:40,rest:20,rounds:2,txt:'Қысқа әрі қарқынды аралық жаттығу'},
+  {id:'upper',ages:['teen','adult'],name:'Қол мен кеуде',c:'#ff9f0a',ex:['kpu','pu','tdl','tr','bk2','ar'],work:35,rest:15,rounds:2,txt:'Қол, иық, кеуде бұлшықеттері'},
+  {id:'back',ages:['teen','adult','mid'],name:'Арқа мен қалып',c:'#5ac8fa',ex:['ws','ich','bk','gb','tsl','cbr'],work:35,rest:15,rounds:2,txt:'Түзу отыру мен бел ауырмауы үшін'},
+  {id:'glute',ages:['teen','adult'],name:'Бөксе +',c:'#bf5af2',ex:['ssq','rlu','sl','bk','glr','gb'],work:40,rest:15,rounds:2,txt:'Бөксе мен санды пішіндеу'},
+  {id:'core2',ages:['teen','adult','mid'],name:'Жеңіл пресс',c:'#30d158',ex:['dbug','kt','ich','glr','pl'],work:35,rest:15,rounds:2,txt:'Белге күш түсірмейтін пресс'},
+  {id:'yoga',ages:['teen','adult','mid'],name:'Таңғы йога',c:'#ffe14d',ex:['st2','cbr','st3','hs','bfl','sbd'],work:40,rest:5,rounds:1,txt:'Тыныс пен икемділік'},
+  {id:'sstr',ages:['sen'],name:'Тұрып созылу',c:'#bf5af2',ex:['nr','ar','sbd','hh','st4'],work:30,rest:10,rounds:1,txt:'Арқа мен иықты жұмсақ созу'},
+  {id:'mcardio',ages:['mid'],name:'Жеңіл кардио',c:'#30d158',ex:['mw','ar','sq','cf','mw','st4'],work:30,rest:15,rounds:2,txt:'Секірусіз жүрек жаттығуы'},
+  {id:'mstr',ages:['mid'],name:'Күш пен тепе-теңдік',c:'#ff2d55',ex:['wp','cs','gb','bal','cf','pl'],work:30,rest:20,rounds:2,txt:'Бұлшықет пен сүйекті нығайтады'},
+  {id:'mjoint',ages:['mid','sen'],name:'Буын жаттығуы',c:'#5ac8fa',ex:['nr','ar','st2','st4','st5'],work:30,rest:10,rounds:1,txt:'Буындарды жұмсақ қозғалту'},
+  {id:'schair',ages:['sen'],name:'Орындықпен жаттығу',c:'#ffe14d',ex:['cs','ar','mw','cf','wp'],work:25,rest:25,rounds:2,txt:'Аяқ пен қол күшін сақтау'},
+  {id:'sbal',ages:['sen'],name:'Тепе-теңдік',c:'#ff9f0a',ex:['bal','cf','mw','bal','st4'],work:20,rest:20,rounds:2,txt:'Құлап қалудың алдын алу'}
+];
+let level=1,age='adult';
+function plan(p){
+  const A=AGES.find(a=>a.id===age)||AGES[2];const work=Math.max(15,p.work+A.lv[level]),rounds=p.rounds+(level===2&&A.xr?1:0)-(level===0&&p.rounds>1?1:0);
+  const steps=[{k:'prep',s:5,ex:p.ex[0]}];
+  for(let r=0;r<rounds;r++)p.ex.forEach((e,i)=>{steps.push({k:'work',s:work,ex:e,r});const last=r===rounds-1&&i===p.ex.length-1;if(!last)steps.push({k:'rest',s:p.rest+(i===p.ex.length-1?20:0),ex:p.ex[(i+1)%p.ex.length],r})});
+  return {steps,rounds,work,total:steps.reduce((a,s)=>a+s.s,0)};
+}
+
+// ---- storage ----
+let items=new Map(),save;
+const LS='sport-v1';
+try{items=new Map(JSON.parse(localStorage.getItem(LS)||'[]').map(x=>[x.id,x]))}catch(e){}
+const lsW=()=>{try{localStorage.setItem(LS,JSON.stringify([...items.values()]))}catch(e){}};
+save=x=>{items.set(x.id,x);lsW();render()};
+let remove=id=>{items.delete(id);lsW();render()};
+(async()=>{
+  try{
+    if(typeof claude==='undefined'){$('note').textContent='Деректер осы құрылғыда сақталады.';return}
+    const db=await claude.use('db'),user=await claude.use('user');
+    if(!db||!user){$('note').textContent='Деректер осы құрылғыда сақталады.';return}
+    const base='data/users/'+(await user.id())+'/lists/sport';
+    const timer=setTimeout(()=>{$('note').textContent='Байланыс баяу — деректер осы құрылғыдан көрсетілуде.'},10000);
+    db.collection(base).onSnapshot(snap=>{clearTimeout(timer);
+      items=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));
+      $('note').textContent='Деректер аккаунтыңызда сақталады — кез келген құрылғыдан ашыңыз.';render()},()=>clearTimeout(timer));
+    save=x=>{items.set(x.id,x);render();const {id,...r}=x;db.doc(base+'/'+id).set(r).catch(()=>{})};
+    remove=id=>{items.delete(id);render();db.doc(base+'/'+id).delete().catch(()=>{})};
+  }catch(e){$('note').textContent='Деректер осы құрылғыда сақталады.'}
+})();
+const stats=()=>items.get('stats')||{id:'stats',kind:'stats',days:{},total:0,level:1};
+
+function render(){
+  const s=stats(),days=s.days||{},today=ymd(new Date());
+  let stk=0;const c=new Date();if(!days[ymd(c)])c.setDate(c.getDate()-1);while(days[ymd(c)]){stk++;c.setDate(c.getDate()-1)}
+  const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  let wk=0;for(let d=new Date(mon);d<=new Date();d.setDate(d.getDate()+1))wk+=(days[ymd(d)]||{}).n||0;
+  $('nStreak').textContent=stk;$('nWeek').textContent=wk;$('nMin').textContent=Math.round(s.total||0);
+  const td=days[today];
+  $('msg').textContent=td?`Бүгін ${td.n} жаттығу жасадыңыз. Керемет! Ертең де күтеміз.`
+    :stk?`${stk} күндік серияңызды үзбеңіз — бүгін 7 минут та жетеді.`
+    :'Бүгін бастаңыз: таңғы ширату небәрі 5 минут алады.';
+  if(s.age&&!ageTouched)age=s.age;
+  $('ages').innerHTML=AGES.map(a=>`<button data-a="${a.id}" class="${a.id===age?'sel':''}" aria-pressed="${a.id===age}"><b>${a.name}</b><span>${a.sub}</span></button>`).join('');
+  $('anote').textContent=(AGES.find(a=>a.id===age)||AGES[2]).note;
+  $('progs').innerHTML=PROGS.filter(p=>p.ages.includes(age)).map(p=>{const pl=plan(p),done=s.last&&s.last[p.id];
+    return `<div class="prog" style="--c:${p.c}"><h3>${p.name}</h3><div class="m">${Math.round(pl.total/60)} мин · ${p.ex.length} жаттығу${pl.rounds>1?` × ${pl.rounds} айналым`:''} · ${pl.work} сек</div>
+      <div class="ex">${p.txt}</div>
+      <div class="chips">${[...new Set(p.ex)].map(e=>`<button class="chip" data-e="${e}">${EX[e][0]}</button>`).join('')}</div>
+      <div class="hint">Жаттығуды басып, қалай жасалатынын көріңіз</div>
+      ${done?`<div class="done">Соңғы рет: ${done===today?'бүгін':done}</div>`:''}
+      <button class="go" data-p="${p.id}">Бастау</button></div>`}).join('');
+  let max=1,sum=0;const arr=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=(days[ymd(d)]||{}).min||0;arr.push([d,v,i]);max=Math.max(max,v);sum+=v}
+  $('week').innerHTML=arr.map(([d,v,i])=>`<div class="wd ${v?'':'zero'}"><div class="col"><i style="height:${Math.max(4,v/max*100)}%"></i></div><b>${Math.round(v)||''}</b><span>${i?WD[d.getDay()]:'Бүгін'}</span></div>`).join('');
+  if(typeof renderAlarms==='function')renderAlarms();
+  if(typeof renderLib==='function')renderLib();
+  $('wsum').textContent=`${Math.round(sum)} минут`;
+  document.querySelectorAll('#lv button').forEach(b=>b.classList.toggle('sel',+b.dataset.l===level));
+}
+let ageTouched=false;
+$('ages').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;age=b.dataset.a;ageTouched=true;save({...stats(),age})});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;level=+b.dataset.l;render()});
+
+// ---- runner ----
+let cur=null,ac=null,lock=null;
+function tone(f,d,t=0){if(!ac)return;const t0=ac.currentTime+t,g=ac.createGain(),o=ac.createOscillator();o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.35,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.05)}
+const NAMES={prep:'Дайындалыңыз',work:'Жаттығу',rest:'Демалыс'};
+function draw(){
+  const {p,pl,i,left}=cur,st=pl.steps[i];
+  const run=$('run');run.className='show '+st.k;
+  $('rprog').textContent=`${p.name}${pl.rounds>1&&st.k==='work'?` · ${st.r+1}/${pl.rounds} айналым`:''}`;
+  $('rphase').textContent=NAMES[st.k]+(st.k==='work'?` · ${pl.steps.slice(0,i+1).filter(x=>x.k==='work').length}/${pl.steps.filter(x=>x.k==='work').length}`:'');
+  $('rname').textContent=st.k==='work'?EX[st.ex][0]:st.k==='rest'?'Тыныс алыңыз':'Бастаймыз!';
+  $('rtip').textContent=st.k==='work'?EX[st.ex][1]:'Келесі: '+EX[st.ex][0]+'. '+EX[st.ex][1];
+  const nx=pl.steps.slice(i+1).find(x=>x.k==='work');
+  $('rnext').textContent=st.k==='work'&&nx?'Одан кейін: '+EX[nx.ex][0]:'';
+  const sec=Math.ceil(left);$('rsec').textContent=sec;
+  $('rarc').style.strokeDashoffset=326.7*(1-left/st.s);
+  const done=pl.steps.slice(0,i).reduce((a,s)=>a+s.s,0)+(st.s-left);
+  $('tbar').style.width=(done/pl.total*100)+'%';
+  $('pp').textContent=cur.paused?'Жалғастыру':'Кідірту';
+  const fc=st.k==='rest'?'#ffffff':'#141416';
+  fig($('rfig'),st.ex,(performance.now()-cur.startedPerf)/1000,fc,st.k==='rest'?'rgba(255,255,255,.45)':'rgba(20,20,22,.45)');
+}
+function go(i){cur.i=i;cur.left=cur.pl.steps[i].s;cur.lastBeep=null;cur.t=performance.now();tone(cur.pl.steps[i].k==='work'?880:520,.45);draw()}
+function loop(now){
+  if(!cur||cur.over)return;
+  if(!cur.paused){
+    cur.left-=(now-cur.t)/1000;
+    const s=Math.ceil(cur.left);if(s<=3&&s>0&&cur.lastBeep!==s){cur.lastBeep=s;tone(660,.12)}
+    if(cur.left<=0){if(cur.i+1<cur.pl.steps.length)go(cur.i+1);else return finish(true)}
+  }
+  cur.t=now;draw();requestAnimationFrame(loop);
+}
+async function start(id){
+  const p=id==='custom'?customProg():PROGS.find(x=>x.id===id),pl=plan(p);
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}
+  cur={p,pl,i:0,left:0,paused:false,t:performance.now(),startedAt:Date.now(),startedPerf:performance.now()};
+  go(0);requestAnimationFrame(loop);
+}
+function finish(full){
+  const {p,pl,i,left}=cur;
+  const secs=pl.steps.slice(0,i).reduce((a,s)=>a+(s.k==='prep'?0:s.s),0)+(pl.steps[i].k==='prep'?0:pl.steps[i].s-Math.max(0,left));
+  const min=secs/60;
+  try{lock&&lock.release()}catch(e){}lock=null;
+  if(min>=1){
+    const s=stats(),today=ymd(new Date()),days={...s.days},d=days[today]||{n:0,min:0};
+    days[today]={n:d.n+1,min:+(d.min+min).toFixed(1)};
+    const keys=Object.keys(days).sort();while(keys.length>400)delete days[keys.shift()];
+    save({...s,days,total:(s.total||0)+min,last:{...(s.last||{}),[p.id]:today}});
+  }
+  if(full){cur.over=true;$('run').className='show over';$('fintxt').textContent=`${p.name} — ${Math.round(min)} минут орындалды.`;[523,659,784,1046].forEach((f,k)=>tone(f,.3,k*.15))}
+  else{cur=null;$('run').className=''}
+}
+const GUIDE=[
+  ['Тамақ мөлшері','Дене жұмсайтыннан сәл азырақ жеңіз. Тәрелкенің жартысы көкөніс, ширегі ақуыз (ет, балық, жұмыртқа, бұршақ), ширегі нан не күріш.'],
+  ['Тәтті сусынды азайтыңыз','Газды су, шырын, тәтті шай-кофе байқаусыз көп калория береді. Орнына қарапайым су ішіңіз.'],
+  ['Ақуыз жеткілікті болсын','Ақуыз ұзақ тоқ ұстайды және арықтағанда бұлшықетті сақтайды.'],
+  ['Күн сайын қозғалыңыз','Күнделікті жаяу жүру және аптасына 3–4 рет жаттығу. Жас санатыңызға сай кардио бағдарламасын таңдаңыз.'],
+  ['7–8 сағат ұйықтаңыз','Ұйқы аз болса, тәбет көбейеді және күш азаяды.'],
+  ['Шыдамды болыңыз','Аптасына 0,5–1 кг — қалыпты әрі қауіпсіз қарқын. Тез арықтаған салмақ көбіне қайта оралады.']
+];
+$('steps').innerHTML=GUIDE.map((g,i)=>`<li><i>${i+1}</i><div><b>${g[0]}</b><span>${g[1]}</span></div></li>`).join('');
+$('wlBtn').addEventListener('click',()=>{try{$('guide').showModal()}catch(e){}});
+$('gclose').addEventListener('click',()=>$('guide').close());
+$('gstart').addEventListener('click',()=>{$('guide').close();const id={kid:'kjump',mid:'mcardio',sen:'schair'}[age]||'burn';start(id)});
+$('progs').addEventListener('click',e=>{const c=e.target.closest('[data-e]');if(c){openDemo(c.dataset.e);return}const b=e.target.closest('[data-p]');if(b)start(b.dataset.p)});
+$('pp').addEventListener('click',()=>{if(!cur)return;cur.paused=!cur.paused;cur.t=performance.now();draw()});
+$('skip').addEventListener('click',()=>{if(!cur)return;if(cur.i+1<cur.pl.steps.length)go(cur.i+1);else finish(true)});
+$('prev').addEventListener('click',()=>{if(!cur)return;go(Math.max(0,cur.i-(cur.pl.steps[cur.i].s-cur.left<2?1:0)))});
+$('stop').addEventListener('click',()=>{if(cur&&!cur.over)finish(false);else{cur=null;$('run').className=''}});
+$('finok').addEventListener('click',()=>{cur=null;$('run').className=''});
+document.addEventListener('keydown',e=>{if(!cur||cur.over)return;if(e.key===' '){e.preventDefault();$('pp').click()}if(e.key==='ArrowRight')$('skip').click();if(e.key==='ArrowLeft')$('prev').click();if(e.key==='Escape')$('stop').click()});
+
+// ---- workout alarms ----
+const DORD=[1,2,3,4,5,6,0];
+let fired={},snooze={},almCur=null,almBeep=null;
+try{fired=JSON.parse(localStorage.getItem('sport-fired')||'{}')}catch(e){}
+const keepF=()=>{try{localStorage.setItem('sport-fired',JSON.stringify(fired))}catch(e){}};
+function progName(id){const p=id==='custom'?customProg():PROGS.find(x=>x.id===id);return p?p.name:'Жаттығу'}
+function renderAlarms(){
+  const al=[...items.values()].filter(x=>x.kind==='alarm').sort((a,b)=>a.time<b.time?-1:1);
+  const opts=[...PROGS.filter(p=>p.ages.includes(age)),...(myList().length?[customProg()]:[])];
+  $('alms').innerHTML=al.length?al.map(a=>{
+    const list=opts.some(p=>p.id===a.prog)?opts:[...opts,PROGS.find(p=>p.id===a.prog)].filter(Boolean);
+    return `<div class="alm ${a.on?'':'off'}" data-al="${esc(a.id)}">
+    <div class="atop"><input type="time" value="${esc(a.time)}" data-f="time" aria-label="Уақыты">
+      <select data-f="prog" aria-label="Бағдарлама">${list.map(p=>`<option value="${p.id}" ${p.id===a.prog?'selected':''}>${p.name}</option>`).join('')}</select>
+      <button class="sw ${a.on?'on':''}" data-f="on" aria-label="Қосу/өшіру" aria-pressed="${!!a.on}"></button></div>
+    <div class="days">${DORD.map(d=>`<button data-d="${d}" class="${a.days.includes(d)?'on':''}" aria-pressed="${a.days.includes(d)}">${WD[d]}</button>`).join('')}<button class="adel" data-f="del">Өшіру</button></div></div>`}).join('')
+    :'<div class="alm" style="color:var(--mut)">Әзірге будильник жоқ. Жаттығатын уақытыңызды қосыңыз — мысалы, таңғы 7:30.</div>';
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('addal').addEventListener('click',()=>{const p=PROGS.find(x=>x.ages.includes(age));save({id:'al'+Date.now().toString(36),kind:'alarm',time:'07:30',days:[0,1,2,3,4,5,6],prog:p?p.id:'morning',on:true})});
+$('alms').addEventListener('click',e=>{
+  const c=e.target.closest('[data-al]');if(!c)return;const a=items.get(c.dataset.al);if(!a)return;
+  const d=e.target.closest('[data-d]');
+  if(d){const n=+d.dataset.d,days=a.days.includes(n)?a.days.filter(x=>x!==n):[...a.days,n];save({...a,days});return}
+  const f=e.target.closest('[data-f]');if(!f)return;
+  if(f.dataset.f==='on')save({...a,on:!a.on});
+  if(f.dataset.f==='del')remove(a.id);
+});
+$('alms').addEventListener('change',e=>{
+  const c=e.target.closest('[data-al]');if(!c)return;const a=items.get(c.dataset.al);if(!a)return;
+  if(e.target.dataset.f==='time'&&e.target.value){delete fired[a.id];keepF();save({...a,time:e.target.value})}
+  if(e.target.dataset.f==='prog')save({...a,prog:e.target.value});
+});
+$('sndbtn').addEventListener('click',()=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();tone(880,.2);
+    $('snd').classList.add('ok');$('sndtxt').textContent='Будильник дыбысы қосулы. Қосымшаны ашық қалдырыңыз.'}catch(e){$('sndtxt').textContent='Бұл браузерде дыбыс ойнатылмады. Ескерту экранда шығады.'}
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}
+});
+function ringAl(a){
+  almCur=a;const today=ymd(new Date());fired[a.id]=today;keepF();
+  $('almt').textContent=a.time;$('almp').textContent=progName(a.prog);$('alm').classList.add('show');
+  const b=()=>{tone(880,.15);tone(880,.15,.25);tone(1175,.3,.5)};b();clearInterval(almBeep);almBeep=setInterval(b,1500);
+  try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('Жаттығу уақыты!',{body:a.time+' · '+progName(a.prog)})}catch(e){}
+}
+function stopAl(){clearInterval(almBeep);$('alm').classList.remove('show');const a=almCur;almCur=null;return a}
+function checkAl(){
+  if(almCur||cur)return;
+  const now=new Date(),today=ymd(now);
+  for(const a of items.values()){
+    if(a.kind!=='alarm'||!a.on||!a.days.includes(now.getDay()))continue;
+    const [H,M]=a.time.split(':').map(Number),t=new Date();t.setHours(H,M,0,0);
+    if(snooze[a.id]){if(Date.now()>=snooze[a.id]){delete snooze[a.id];ringAl(a);return}continue}
+    if(now<t||now-t>3600000||fired[a.id]===today)continue;
+    ringAl(a);return;
+  }
+}
+$('almgo').addEventListener('click',()=>{const a=stopAl();if(a&&(a.prog==='custom'?myList().length:PROGS.some(p=>p.id===a.prog)))start(a.prog)});
+$('almsn').addEventListener('click',()=>{const a=stopAl();if(a)snooze[a.id]=Date.now()+600000});
+$('almx').addEventListener('click',stopAl);
+setInterval(checkAl,10000);setTimeout(checkAl,2000);
+
+// ---- AI coach ----
+let sampleFn=null,aiHist=[],aiCtl=null;
+(async()=>{try{if(typeof claude!=='undefined')sampleFn=await claude.use('sample')}catch(e){}})();
+const SUG=['Арықтау үшін қай бағдарламаны жасайын?','Жаттығудан кейін не жеген дұрыс?','Присед жасағанда тізе ауырады, не істеймін?','Күніне қанша су ішу керек?','Жаттығуға ерінсем қайтем?'];
+$('aisug').innerHTML=SUG.map(q=>`<button type="button">${esc(q)}</button>`).join('');
+$('aisug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('aib').addEventListener('click',()=>{try{$('ai').showModal()}catch(e){}if(!sampleFn)addMsg('err',typeof claude==='undefined'?'ИИ тек Claude-тағы нұсқада жұмыс істейді (claude.ai сілтемесі арқылы ашыңыз).':'ИИ әзір қосылып жатыр… бір сәттен кейін қайта көріңіз.');setTimeout(()=>$('aiq').focus(),50)});
+$('aiclose').addEventListener('click',()=>$('ai').close());
+$('aiq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aif').requestSubmit()}});
+$('aif').addEventListener('submit',e=>{e.preventDefault();if(aiCtl){aiCtl.abort();return}const q=$('aiq').value.trim();if(q){$('aiq').value='';ask(q)}});
+function addMsg(k,t){const d=document.createElement('div');d.className='m '+k;d.textContent=t;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d}
+function ctx(){
+  const st=stats(),days=st.days||{},A=AGES.find(a=>a.id===age)||AGES[2],td=days[ymd(new Date())];
+  let stk=0;const c=new Date();if(!days[ymd(c)])c.setDate(c.getDate()-1);while(days[ymd(c)]){stk++;c.setDate(c.getDate()-1)}
+  const progs=PROGS.filter(p=>p.ages.includes(age)).map(p=>`${p.name} (${p.txt}; ${p.ex.map(e=>EX[e][0]).join(', ')})`).join('; ');
+  return `Сен «Үйде жаттығу» қосымшасындағы мейірімді ИИ-жаттықтырушысың. Әрқашан қазақ тілінде жауап бер (пайдаланушы басқа тілде жазса, сол тілде). Жауап қысқа әрі нақты болсын: 3–8 сөйлем немесе қысқа нөмірлі тізім. Markdown белгілерін (**, #, кесте) қолданба — қарапайым мәтін, тізім үшін «1.» не «•».
+Негізгі тақырыптар: жаттығу техникасы, жаттығу жоспары, тамақтану, арықтау, су, ұйқы, мотивация. Басқа тақырыптағы сұрақтарға да қысқа көмектес.
+Қауіпсіздік: кеудедегі ауырсыну, бас айналу, жарақат, жүктілік, созылмалы ауру туралы сұраса — дәрігерге көрінуге кеңес бер, диагноз қойма. Аштық, өте аз калория, тез арықтау, дәрі-дәрмек немесе қоспа дозасын ұсынба. Балаға диета ұсынба.
+Пайдаланушы: жас санаты — ${A.name} (${A.sub}); бүгін ${td?td.n+' жаттығу, '+Math.round(td.min)+' минут':'әлі жаттықпаған'}; ${stk} күн қатарынан; барлығы ${Math.round(st.total||0)} минут.
+Қосымшадағы осы жасқа арналған бағдарламалар: ${progs}. Жаттығу ұсынғанда осы бағдарламаларды атымен ата.`;
+}
+async function ask(q){
+  if(!sampleFn){addMsg('err','ИИ бұл жерде қолжетімсіз. Қосымшаны Claude-та ашыңыз.');return}
+  if(aiCtl)return;
+  addMsg('u',q);aiHist.push({role:'user',content:q});
+  while(aiHist.length>12||(aiHist.length&&aiHist[0].role!=='user'))aiHist.shift();
+  const input=aiHist.map((m,i)=>i===0?{role:'user',content:ctx()+'\n\nПайдаланушының сұрағы: '+m.content}:m);
+  const b=addMsg('a','Ойланып жатыр…');aiCtl=new AbortController();$('aisend').textContent='Тоқтату';
+  try{
+    const r=await sampleFn(input,{signal:aiCtl.signal,cache:false,onText:({text})=>{b.textContent=text;$('msgs').scrollTop=1e9}});
+    b.textContent=r.text||b.textContent;aiHist.push({role:'assistant',content:r.text||''});
+  }catch(e){
+    const part=e&&e.text;
+    if(part){b.textContent=part;aiHist.push({role:'assistant',content:part})}
+    else{b.remove();aiHist.pop();addMsg('err',e&&e.code==='rate_limited'?'Сұрақ тым көп болды — біраз күтіп, қайта жіберіңіз.':e&&e.code==='not_granted'?'ИИ-ге рұқсат берілмеді.':e&&e.name==='AbortError'?'Тоқтатылды.':'Жауап алу мүмкін болмады. Қайта көріңіз.')}
+  }finally{aiCtl=null;$('aisend').textContent='Жіберу'}
+}
+render();
+}
+</script>
+</body>
+</html>
